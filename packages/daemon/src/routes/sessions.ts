@@ -5,6 +5,7 @@ import { unknownModelObservation, type CurrentModelReader } from "../domain/mode
 import { RemoteControlObservationStore } from "../domain/remote-control-observations.js";
 import { inventoryCaptureOptions, type ShadowCapture } from "../domain/shadow-capture.js";
 import { Hono } from "hono";
+import { readExternalServices } from "../domain/external-services.js";
 import { observeInventoryHandler } from "../domain/request-phase-observer.js";
 import { getSelfHostId } from "../domain/hosts/fanout-contract.js";
 import type { RigRepository } from "../domain/rig-repository.js";
@@ -245,7 +246,11 @@ nodesRoutes.get("/", observeInventoryHandler, async (c) => {
     modelObservation: observations?.[i] ?? unknownModelObservation("observer-unavailable"),
     remoteControl: remoteControlOf(n.nodeId),
   }));
-  return c.json(nodes);
+  const services = await readExternalServices(deps.rigRepo.db,rigId);
+  return c.json(nodes.map(n => {
+    const externalService = services.find(s => s.binding.logicalId === n.logicalId);
+    return externalService ? { ...n,externalService } : n;
+  }));
 });
 
 // GET /api/rigs/:rigId/nodes/:logicalId — node detail
@@ -322,7 +327,8 @@ nodesRoutes.get("/:logicalId", async (c) => {
     };
   }
 
-  return c.json(detail);
+  const externalService = (await readExternalServices(deps.rigRepo.db,rigId)).find(s => s.binding.logicalId === logicalId);
+  return c.json(externalService ? { ...detail,externalService } : detail);
 });
 
 // POST /api/rigs/:rigId/nodes/:logicalId/launch
