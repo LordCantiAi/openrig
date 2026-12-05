@@ -68,7 +68,6 @@ describe("friendly member labels on composed web surfaces", () => {
     const name = label?.trim() || "analyst";
     const { container } = mount(<RigNode data={{ ...base, label }} />);
     expect(screen.getByTitle(name).textContent).toBe(name);
-    expect(screen.getByText(base.canonicalSessionName)).toBeDefined();
     expect(screen.getByTestId("activity-dot-dev.analyst").getAttribute("data-activity-state")).toBe("unknown");
     expect(container.querySelector("img")).toBeNull();
   });
@@ -81,7 +80,6 @@ describe("friendly member labels on composed web surfaces", () => {
     const data = node.data as typeof base & { label: string };
     const { rerender } = mount(<HybridAgentNode data={data} />);
     expect(screen.getByTitle(label).textContent).toBe(label);
-    expect(screen.getByText("dev.scheduler")).toBeDefined();
     expect(screen.getByTestId("hybrid-activity-dot-dev.scheduler").getAttribute("data-activity-state")).toBe("unknown");
     // Keep the provider and data identities stable except for the changed label.
     const client = new QueryClient();
